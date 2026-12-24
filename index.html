@@ -23,8 +23,12 @@ body{font:17px/1.45 "Noto Sans Hebrew",Arial,sans-serif;color:var(--ink);backgro
 #card{position:relative;flex:1;min-height:0;width:100%;max-width:1000px;background:var(--card);border:4px solid var(--ink);border-radius:18px;box-shadow:9px 11px 0 var(--sh);display:flex;flex-direction:column;padding:38px 20px 20px}
 #play.wait #card{margin:auto;flex:0 1 min(66vh,640px)}
 #play.wait.qrs #card{flex:1;padding-top:22px}
-#badge{position:absolute;top:-24px;left:50%;transform:translateX(-50%) rotate(-3.5deg);background:var(--ac);color:var(--at);border:3px solid var(--ink);border-radius:99px;box-shadow:2px 4px 0 var(--sh);padding:7px 26px;font-weight:700;font-size:clamp(16px,2.4vh,26px);white-space:nowrap}
-#blob{position:absolute;left:-26px;top:62%;width:54px;height:58px;border-radius:50%;background:var(--bl);display:grid;place-items:center;font-size:32px;font-weight:800;transform:rotate(8deg)}
+#badge{position:absolute;z-index:3;top:-24px;left:50%;transform:translateX(-50%) rotate(-3.5deg);background:var(--ac);color:var(--at);border:3px solid var(--ink);border-radius:99px;box-shadow:2px 4px 0 var(--sh);padding:7px 26px;font-weight:700;font-size:clamp(16px,2.4vh,26px);white-space:nowrap}
+#blob{position:absolute;z-index:3;left:-26px;top:62%;width:54px;height:58px;border-radius:50%;background:var(--bl);display:grid;place-items:center;font-size:32px;font-weight:800;transform:rotate(8deg)}
+#ring #tick{stroke:var(--ink);stroke-width:5}
+#swap{position:absolute;inset:0;z-index:2;border-radius:13px;background:var(--ac);color:var(--at);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4vh;padding:24px;font-weight:800;font-size:clamp(34px,min(10vw,8vh),84px);line-height:1.15;text-wrap:balance;animation:pop .35s}
+#swap svg{width:min(44%,30vh)}#swap path{fill:none;stroke:currentColor;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+@keyframes pop{from{transform:scale(.7);opacity:0}}
 #bqr{flex:1;min-height:0;display:grid;place-items:center}#bqr svg{height:min(56vh,80vw);width:auto}
 #qw{flex:1;min-height:0;display:grid;place-items:center;overflow:hidden}
 #play.qrs #qw{flex:none}
@@ -60,9 +64,9 @@ h2{font-size:21px;margin:0 0 6px}p{margin:0 0 12px}
 </style></head><body>
 <main id="play" class="wait" hidden>
   <svg id="deco" aria-hidden="true"></svg>
-  <div id="ring" hidden><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52"/><circle id="arc" cx="60" cy="60" r="52" pathLength="100" stroke-dasharray="100 100"/></svg><div id="num"></div></div>
+  <div id="ring" hidden><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52"/><circle id="arc" cx="60" cy="60" r="52" pathLength="100" stroke-dasharray="100 100"/><line id="tick" x1="104" y1="60" x2="120" y2="60"/></svg><div id="num"></div></div>
   <section id="card"><div id="badge" hidden></div><div id="blob" aria-hidden="true">!</div>
-    <div id="bqr" class="qr" hidden></div><div id="qw"><h1 id="q">מתחברים…</h1></div><div id="note" hidden></div></section>
+    <div id="bqr" class="qr" hidden></div><div id="qw"><h1 id="q">מתחברים…</h1></div><div id="note" hidden></div><div id="swap" hidden><svg viewBox="0 0 100 60" aria-hidden="true"><path d="M8 20h76M70 6l16 14-16 14M92 42H16M30 28L14 42l16 14"/></svg><div id="swt"></div></div></section>
 </main>
 <main id="host" hidden>
   <p class="msg" id="warn" hidden></p>
@@ -2389,7 +2393,7 @@ const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mq
 const TH={hi:['#5b4bff','#ffd166','#1a1d2e'],bl:['#ff6b4a','#ffd166','#1a1d2e'],pe:['#ffc93c','#ff4d8d','#fff'],st:['#14c39a','#ffd166','#1a1d2e'],de:['#8b5cf6','#ffb4a2','#1a1d2e'],cl:['#ff5d8f','#38bdf8','#1a1d2e']};
 const IN='מעגל פנימי מתחיל',OUT='מעגל חיצוני מתחיל',SW='החלפת תור בחצי הזמן',FR='שיחה חופשית (תזכורת בחצי)',P='#5b4bff',R='#ff6b4a',K='#ff4d8d',G='#14c39a',Y='#ffd166';
 // תגית, ערכת צבע, צבע העיגול, שניות, הערה, שאלה, הודעת חצי זמן
-const T1='מחליפים תור!',T2='עבר חצי מהזמן',D=[
+const T1='מחליפים! עכשיו השני עונה',T2='עבר חצי מהזמן',D=[
 ['⚡ בליץ · 01/11','bl',P,35,IN,'מאכל או קינוח אחד שהיית מוכן/ה לאכול כל החיים?'],
 ['⚡ בליץ · 02/11','bl',P,40,OUT,'מה הדבר הראשון שאת/ה עושה כשאת/ה מגיע/ה הביתה בסופ"ש?'],
 ['⚡ בליץ · 03/11','bl',P,45,IN,'אם היית יכול/ה להשתגר עכשיו ל-48 שעות לכל מקום בעולם – לאן?'],
@@ -2430,17 +2434,18 @@ const guest=(room,board)=>{
   deco();addEventListener('resize',()=>{deco();fit()});document.fonts?.ready.then(fit);
   const draw=()=>{
     const p=$('play'),on=s&&(s.st==='run'||s.st==='pause'||s.st==='over');
-    const left=!on?0:s.st==='run'?Math.max(0,end-Date.now()):s.st==='pause'?s.left:0,over=on&&left<=0,half=on&&!over&&s.h&&left<=s.tot/2,big=board&&s&&s.st==='lobby';
+    const left=!on?0:s.st==='run'?Math.max(0,end-Date.now()):s.st==='pause'?s.left:0,over=on&&left<=0,hp=on?s.hp??s.tot/2:0,half=on&&!over&&s.h&&left<=hp,swap=half&&s.st==='run'&&hp-left<4000,big=board&&s&&s.st==='lobby';
     const k=on?(over?'over':(half?'half ':'')+(s.st==='run'&&left<=5000?'last':'')):big?'wait qrs':'wait';
     let re=0;
     if(k!==cls){if(k==='over')try{navigator.vibrate?.([300,150,300])}catch{};if(k.startsWith('half')&&!cls.startsWith('half'))try{navigator.vibrate?.(300)}catch{};cls=k;p.className=k;re=1}
+    $('swap').hidden=!swap;if(swap)text('swt',s.h);
     const th=on?s.th+s.bl:'hi';if(th!==p.dataset.t){p.dataset.t=th;on?paint(p,s.th,s.bl):paint(p,'hi',K)}
     if(over)p.style.removeProperty('--bg'),p.style.removeProperty('--ac'),p.style.removeProperty('--at'),p.dataset.t='';
     $('ring').hidden=!on;$('bqr').hidden=!big;$('badge').hidden=!on;if(on)text('badge',s.c);text('blob',on&&s.th!=='cl'?'?':'!');
     re|=text('q',!s?(net.up()?'מחכים למפעיל…':'מתחברים…'):s.st==='lobby'?(board?'סרקו והצטרפו!':'ספיד דייטינג פלוגתי!'):s.st==='done'?'זהו, סיימנו. תודה!':s.q)?1:0;
     const n=!s||s.st==='done'?'':s.st==='lobby'?INTRO:over?'נגמר הזמן!':s.st==='pause'?'הטיימר בהשהיה':half?s.h:s.n;
     $('note').hidden=!n;re|=text('note',n)?1:0;
-    if(on){text('num',clock(left));$('num').className=left>59000?'long':'';$('arc').style.strokeDasharray=Math.min(100,100*left/s.tot)+' 100';$('arc').style.opacity=over?0:1}
+    if(on){text('num',clock(left));$('num').className=left>59000?'long':'';$('arc').style.strokeDasharray=Math.min(100,100*left/s.tot)+' 100';$('arc').style.opacity=over?0:1;$('tick').style.display=s.h&&!half&&!over?'':'none';$('tick').setAttribute('transform',`rotate(${360*hp/s.tot} 60 60)`)}
     if(re)fit();
   };
   const take=async m=>{try{
@@ -2470,11 +2475,11 @@ const host=async()=>{
   const left=()=>S.st==='run'?Math.max(0,S.end-Date.now()):S.st==='pause'?S.left:0;
   const net=connect(PRE+room+'/p',id=>{if(id.length<20&&ppl.size<2000)ppl.set(id,Date.now())},()=>{});
   const push=async()=>{if(dead)return;seq=Math.max(seq+1,Date.now());save('seq',seq);
-    const p=JSON.stringify({seq,st:S.st,left:left(),tot:S.tot,r:S.r,...(S.i>=0?S.m:{})});
+    const p=JSON.stringify({seq,st:S.st,left:left(),tot:S.tot,hp:S.hp??S.tot/2,r:S.r,...(S.i>=0?S.m:{})});
     net.send(PRE+room+'/s',JSON.stringify({p,k:jw.b,g:b64(await crypto.subtle.sign(SG,priv,te.encode(p)))}))};
   const set=o=>{Object.assign(S,o);save('state2',S);draw();push()};
-  const go=i=>{if(i===MAIN)return set({st:'done'});const d=D[i],t=C[i].s*1000;was='';set({st:'run',i,tot:t,end:Date.now()+t,r:S.r+1,m:{q:C[i].q,c:d[0],th:d[1],bl:d[2],n:dur(C[i].s)+' · '+d[4],h:d[6]||''}})};
-  const draw=()=>{const l=left(),on=['run','pause','over'].includes(S.st),bonus=S.i>=MAIN,half=on&&S.st!=='over'&&S.m.h&&l<=S.tot/2;
+  const go=i=>{if(i===MAIN)return set({st:'done'});const d=D[i],t=C[i].s*1000;was='';set({st:'run',i,tot:t,hp:t/2,end:Date.now()+t,r:S.r+1,m:{q:C[i].q,c:d[0],th:d[1],bl:d[2],n:dur(C[i].s)+' · '+d[4],h:d[6]||T1}})};
+  const draw=()=>{const l=left(),on=['run','pause','over'].includes(S.st),bonus=S.i>=MAIN,half=on&&S.st!=='over'&&S.m.h&&l<=(S.hp??S.tot/2);
     paint($('now'),on?S.m.th:'hi',K);$('now').className=S.st==='over'?'over':'';
     $('cnt').textContent=on?S.m.c:MAIN+' שאלות ו-2 בונוס';
     for(const[k,t]of ppl)if(Date.now()-t>20000)ppl.delete(k);$('ppl').textContent=ppl.size+' מחוברים';
@@ -2497,7 +2502,7 @@ const host=async()=>{
   $('snd').onclick=()=>{snd=!snd;save('snd',snd);draw();setTimeout(()=>beep(1,700),50)};
   $('prev').onclick=()=>go(S.i-1);$('again').onclick=()=>go(S.i);$('fin').onclick=()=>set({st:'done'});
   $('pause').onclick=()=>S.st==='run'?set({st:'pause',left:left()}):set({st:'run',end:Date.now()+S.left,r:S.r+1});
-  $('plus').onclick=()=>{const l=left()+15000,tot=Math.max(S.tot,l);S.st==='pause'?set({left:l,tot}):set({st:'run',end:Date.now()+l,tot,r:S.r+1})};
+  $('plus').onclick=()=>{const b=left(),l=b+15000,h=S.hp??S.tot/2,past=b<=h,hp=past?l+5000:h+7500,tot=past?Math.max(S.tot,l):S.tot+15000;S.st==='pause'?set({left:l,tot,hp}):set({st:'run',end:Date.now()+l,tot,hp,r:S.r+1})};
   const copy=(b,t)=>b.onclick=async()=>{const o=b.textContent;try{await navigator.clipboard.writeText(t);b.textContent='הועתק'}catch{b.textContent=t}setTimeout(()=>b.textContent=o,2500)};
   copy($('cp'),url);copy($('cb'),url+'-board');qr($('qr'),url);
   const bc=self.BroadcastChannel&&new BroadcastChannel('sd-host');if(bc){bc.postMessage(1);bc.onmessage=()=>{dead=true;$('next').hidden=true;document.querySelectorAll('#host .row,#host .box').forEach(x=>x.hidden=true);warn('מסך המפעיל נפתח בלשונית אחרת. סגרו את הלשונית הזאת.')}}
